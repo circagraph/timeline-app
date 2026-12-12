@@ -7,7 +7,7 @@
 #   OCH_BUILD_COMMIT, OCH_BUILD_VERSION
 
 # The Rust crates of cg-convert, vendored into the platform's source archive.
-FROM rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS native
+FROM rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS native
 WORKDIR /build
 COPY native-store native-store
 COPY vendor/sqlite-rational vendor/sqlite-rational
@@ -51,7 +51,7 @@ RUN --mount=type=bind,target=/build-context \
 # The application, laid out as the Linux packages do, without their Linux-only image library
 # (the platform does not optimize images) and without a Node.js runtime: FreeBSD's node24
 # package and Homebrew's node@24 provide it.
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS tree
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS tree
 COPY --from=app /app/platform/.next/standalone /out/lib/circagraph/
 COPY --from=app /app/platform/.next/static /out/lib/circagraph/platform/.next/static
 COPY --from=app /app/platform/public /out/lib/circagraph/platform/public
