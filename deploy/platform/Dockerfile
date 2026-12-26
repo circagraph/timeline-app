@@ -7,14 +7,14 @@
 #   OCH_BUILD_COMMIT, OCH_BUILD_VERSION
 
 # The Rust crates of cg-convert, vendored into the platform's source archive.
-FROM rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS native
+FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS native
 WORKDIR /build
 COPY native-store native-store
 COPY vendor/sqlite-rational vendor/sqlite-rational
 RUN cargo vendor --locked --manifest-path native-store/Cargo.toml /build/rust-dependencies
 
 # The editor and the Next.js platform: plain JavaScript, the same for every distribution.
-FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS app
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS app
 # apt retries a failed download and gives up on a stalled mirror after 30 s (#367).
 RUN printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' > /etc/apt/apt.conf.d/80-retries
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
@@ -51,7 +51,7 @@ RUN --mount=type=bind,target=/build-context \
 # The application, laid out as the Linux packages do, without their Linux-only image library
 # (the platform does not optimize images) and without a Node.js runtime: FreeBSD's node24
 # package and Homebrew's node@24 provide it.
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS tree
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS tree
 COPY --from=app /app/platform/.next/standalone /out/lib/circagraph/
 COPY --from=app /app/platform/.next/static /out/lib/circagraph/platform/.next/static
 COPY --from=app /app/platform/public /out/lib/circagraph/platform/public
